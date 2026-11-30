@@ -40,7 +40,7 @@ async function wire() {
   })
   PushNotifications.addListener('registrationError', e => { localStorage.removeItem(TRY_KEY); set({ error: 'Registration error: ' + ((e as any).error ?? JSON.stringify(e)) }) })
   PushNotifications.addListener('pushNotificationActionPerformed', a => {
-    const id = a.notification.data?.conversation_id; if (id) location.hash = `#/textora/c/${id}`
+    const id = a.notification.data?.conversation_id; if (id) location.hash = id === 'friends' ? '#/textora/people' : `#/textora/c/${id}`
   })
 }
 

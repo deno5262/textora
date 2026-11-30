@@ -18,7 +18,7 @@ export function PeopleSearch({ autoFocus = false, onActive }: { autoFocus?: bool
     ;((c.data ?? []) as any[]).forEach(x => { if (x.sender_id === uid) s[x.receiver_id] = x.id; else r[x.sender_id] = x.id })
     setSent(s); setRecv(r)
   }
-  useEffect(() => { loadRel() }, [])
+  useEffect(() => { loadRel(); const f = () => loadRel(); window.addEventListener('friends-changed', f); return () => window.removeEventListener('friends-changed', f) }, [])
   useEffect(() => { onActive?.(q.trim().length >= 2) }, [q])
   useEffect(() => {
     const t = q.trim().replace(/[%,()]/g, ''); if (t.length < 2) { setRes(null); return }

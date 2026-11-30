@@ -252,6 +252,8 @@ export default function Chat() {
   }
   const { startCall } = useCall()
   const fs = useFriendState(isGroup ? undefined : other?.id)
+  const [hidden, setHidden] = useState<Set<string>>(() => { try { return new Set<string>(JSON.parse(localStorage.getItem('hid:' + cid) ?? '[]')) } catch { return new Set<string>() } })
+  const hideMsg = (m: Msg) => setHidden(cur => { const n = new Set(cur); n.add(m.id); try { localStorage.setItem('hid:' + cid, JSON.stringify([...n])) } catch { /* ignore */ } return n })
   const [tAllow, setTAllow] = useState(false); const [toast, setToast] = useState('')
   const flash = (m: string) => { setToast(m); window.setTimeout(() => setToast(''), 2400) }
   const [callRows, setCallRows] = useState<CallRow[]>([])
@@ -273,7 +275,7 @@ export default function Chat() {
   const gs = useRef({ x: 0, y: 0, timer: 0, swiping: false, long: false, dx: 0 })
   if (conv === undefined) return <div className="fixed inset-0 z-40 grid place-items-center bg-bg p-6 text-center text-mute">{err ? 'Could not open this chat: ' + err : offline ? 'No saved copy of this chat yet. Connect to the internet to open it.' : 'Loading…'}</div>
   if (!conv || (!isGroup && !other)) return <div className="fixed inset-0 z-40 grid place-items-center bg-bg p-6 text-center"><div><p className="mb-3 text-mute">{conv === undefined ? 'Opening…' : 'Conversation not found.'}{err ? ' ' + err : ''}</p><div className="flex justify-center gap-2"><button className="btn" onClick={() => location.reload()}>Retry</button><button className="btn" onClick={() => nav('/textora')}>Back</button></div></div></div>
-  const view: Msg[] = [...msgs, ...callRows.map(c => ({ id: 'call-' + c.id, conversation_id: cid, sender_id: c.caller_id, kind: 'call', body: '', created_at: c.created_at, reactions: [], calldata: c } as any))].sort((a, b) => (a.created_at < b.created_at ? -1 : a.created_at > b.created_at ? 1 : 0))
+  const view: Msg[] = [...msgs.filter(m => !hidden.has(m.id)), ...callRows.map(c => ({ id: 'call-' + c.id, conversation_id: cid, sender_id: c.caller_id, kind: 'call', body: '', created_at: c.created_at, reactions: [], calldata: c } as any))].sort((a, b) => (a.created_at < b.created_at ? -1 : a.created_at > b.created_at ? 1 : 0))
   const bgStyle = myBg?.startsWith('p:') && PRE[myBg.slice(2)] ? { background: PRE[myBg.slice(2)] } : bgUrl ? { backgroundImage: `linear-gradient(rgba(0,0,0,.35), rgba(0,0,0,.35)), url(${bgUrl})`, backgroundSize: 'cover', backgroundPosition: 'center' } : undefined
   const myShow = profile?.show_active !== false; const typer = typing ? nameOf(typing).split(' ')[0] : ''
   const status = typing ? (isGroup ? `${typer} is typing…` : 'Typing…') : isGroup ? `${members.length} members` : other && typingMap[other.id] ? typingMap[other.id] : myShow && other ? statusOf(online.has(other.id), other.show_active, other.last_active_at) : ''
@@ -304,7 +306,7 @@ export default function Chat() {
   }
   const actions: [typeof Reply, string, () => void, boolean][] = sheet ? [[Reply, 'Reply', () => { setReplyTo(sheet); setSheet(null) }, true], [Copy, 'Copy text', () => { navigator.clipboard?.writeText(sheet.body).catch(() => {}); setSheet(null) }, sheet.kind === 'text'],
     [Forward, 'Forward', () => openFwd(sheet), true], [sheet.pinned_at ? PinOff : Pin, sheet.pinned_at ? 'Unpin' : 'Pin', () => pin(sheet), true],
-    [Pencil, 'Edit', () => { setEditing(sheet); setText(sheet.body); setSheet(null) }, sheet.sender_id === uid && sheet.kind === 'text'], [Trash2, 'Delete for everyone', () => del(sheet), sheet.sender_id === uid],
+    [Pencil, 'Edit', () => { setEditing(sheet); setText(sheet.body); setSheet(null) }, sheet.sender_id === uid && sheet.kind === 'text'], [Trash2, 'Delete for me', () => { hideMsg(sheet); setSheet(null) }, true], [Trash2, 'Delete for everyone', () => del(sheet), sheet.sender_id === uid],
     [Flag, 'Report message', () => { setRep({ msg: sheet }); setRepDone(''); setSheet(null) }, sheet.sender_id !== uid]] : []
   return (<div className="fixed inset-0 z-40 mx-auto flex max-w-xl flex-col bg-bg text-ink">
     <header className="flex items-center gap-1 border-b border-line bg-bg px-2 pb-2" style={{ paddingTop: 'max(0.5rem, env(safe-area-inset-top))' }}>
@@ -366,6 +368,10 @@ export default function Chat() {
           <button onClick={() => { setReplyTo(pick.m); setPick(null) }} className="flex items-center gap-3 px-4 py-3 text-left"><Reply size={18} />Reply</button>
           <button onClick={() => { const m = pick.m; setPick(null); openFwd(m) }} className="flex items-center gap-3 border-t border-line px-4 py-3 text-left"><Forward size={18} />Forward</button>
           {pick.m.kind === 'text' && <button onClick={() => { navigator.clipboard?.writeText(pick.m.body); setPick(null) }} className="flex items-center gap-3 border-t border-line px-4 py-3 text-left"><Copy size={18} />Copy</button>}
+          <button onClick={() => { const m = pick.m; setPick(null); pin(m) }} className="flex items-center gap-3 border-t border-line px-4 py-3 text-left"><Pin size={18} />{pick.m.pinned_at ? 'Unpin' : 'Pin'}</button>
+          {pick.m.sender_id === uid && pick.m.kind === 'text' && <button onClick={() => { const m = pick.m; setPick(null); setEditing(m); setText(m.body) }} className="flex items-center gap-3 border-t border-line px-4 py-3 text-left"><Pencil size={18} />Edit</button>}
+          <button onClick={() => { const m = pick.m; setPick(null); hideMsg(m); flash('Deleted for you') }} className="flex items-center gap-3 border-t border-line px-4 py-3 text-left"><Trash2 size={18} />Delete for me</button>
+          {pick.m.sender_id === uid && <button onClick={() => { const m = pick.m; setPick(null); del(m) }} className="flex items-center gap-3 border-t border-line px-4 py-3 text-left text-red-400"><Trash2 size={18} />Delete for everyone</button>}
           <button onClick={() => { const m = pick.m; setPick(null); setSheet(m) }} className="flex items-center gap-3 border-t border-line px-4 py-3 text-left"><MoreHorizontal size={18} />More</button></div>
       </div>, document.body)}<div ref={endRef} /></div>
     <div className="border-t border-line bg-bg p-2" style={{ paddingBottom: 'max(0.5rem, env(safe-area-inset-bottom))' }}>

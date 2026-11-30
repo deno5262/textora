@@ -15,7 +15,7 @@ export function useFriendState(target: string | undefined) {
       supabase.from('friend_requests').select('id,sender_id').eq('status', 'pending').or(`and(sender_id.eq.${uid},receiver_id.eq.${target}),and(sender_id.eq.${target},receiver_id.eq.${uid})`).maybeSingle()])
     const q: any = rq.data; setFr(fs.data ? { kind: 'friends' } : q ? { kind: q.sender_id === uid ? 'sent' : 'received', id: q.id } : { kind: 'none' }); setReady(true)
   }
-  useEffect(() => { load() }, [target])
+  useEffect(() => { load(); const f = () => load(); window.addEventListener('friends-changed', f); return () => window.removeEventListener('friends-changed', f) }, [target])
   const run = async (fn: () => PromiseLike<any>) => { setBusy(true); setMsg(''); const r = await fn(); if (r?.error) setMsg(r.error.message); await load(); setBusy(false) }
   return { fr, busy, msg, ready, reload: load,
     send: () => run(() => supabase.rpc('send_friend_request', { target })),

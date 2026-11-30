@@ -131,6 +131,7 @@ export default function Textora({ tab = 'chats' }: { tab?: string }) {
     const list = ((data ?? []) as P[]).map(p => ({ ...p, since: since[p.id] })); setFriends(list); cacheSet(`friends:${uid}`, list)
   }
   const loadReqs = () => supabase.from('friend_requests').select('id,who:profiles!friend_requests_sender_id_fkey(id,username,full_name,avatar_url)').eq('receiver_id', uid).eq('status', 'pending').then(({ data }) => setReqs((data ?? []) as any))
+  useEffect(() => { const f = () => { loadReqs(); loadFriends() }; window.addEventListener('friends-changed', f); return () => window.removeEventListener('friends-changed', f) }, [])
   useRefresh(() => { load(); loadNotes(); loadFriends(); loadReqs() })
   useEffect(() => {
     load(); loadNotes(); loadFriends(); loadReqs(); const nid = setInterval(loadNotes, 60000)

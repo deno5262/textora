@@ -36,3 +36,12 @@ html,body{overscroll-behavior-y:contain}
 .tdot{display:inline-block;width:7px;height:7px;border-radius:9999px;background:var(--mute);animation:tdots 1.2s infinite ease-in-out}
 
 @keyframes emoRise{from{transform:translateY(14px) scale(.4);opacity:0}to{transform:none;opacity:1}}.emo-rise{animation:emoRise .32s cubic-bezier(.2,1.5,.4,1) both}
+
+@keyframes genGlow{0%,100%{box-shadow:0 0 14px 3px #9be7ff99,0 0 30px 8px #b388ff55}50%{box-shadow:0 0 22px 7px #9be7ffcc,0 0 46px 16px #b388ff88}}
+@keyframes genBlink{0%,92%,100%{transform:scaleY(1)}96%{transform:scaleY(.1)}}
+@keyframes genBob{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}
+@keyframes genFly{0%{transform:translateX(-80px) scale(1);opacity:0}15%{opacity:1}70%{transform:translateX(0) scale(.9);opacity:1}100%{transform:translateX(30px) scale(.15);opacity:0}}
+@keyframes genDoor{0%,55%{transform:scale(1) rotate(0)}75%{transform:scale(1.25) rotate(-8deg)}100%{transform:scale(1) rotate(0)}}
+.gen-orb{animation:genGlow 2.4s ease-in-out infinite,genBob 3s ease-in-out infinite}
+.gen-eyes{transform-origin:32px 29px;animation:genBlink 4s infinite}
+.gen-fly{animation:genFly .9s ease-in forwards}.gen-door{animation:genDoor .9s ease-in-out}
