@@ -43,5 +43,17 @@ html,body{overscroll-behavior-y:contain}
 @keyframes genFly{0%{transform:translateX(-80px) scale(1);opacity:0}15%{opacity:1}70%{transform:translateX(0) scale(.9);opacity:1}100%{transform:translateX(30px) scale(.15);opacity:0}}
 @keyframes genDoor{0%,55%{transform:scale(1) rotate(0)}75%{transform:scale(1.25) rotate(-8deg)}100%{transform:scale(1) rotate(0)}}
 .gen-orb{animation:genGlow 2.4s ease-in-out infinite,genBob 3s ease-in-out infinite}
-.gen-eyes{transform-origin:32px 29px;animation:genBlink 4s infinite}
+
 .gen-fly{animation:genFly .9s ease-in forwards}.gen-door{animation:genDoor .9s ease-in-out}
+
+.gen-eye{transform-box:fill-box;transform-origin:center;animation:genBlink 3.4s infinite}
+@keyframes genLook{0%,35%,100%{transform:translateX(0)}45%,55%{transform:translateX(-2.2px)}70%,80%{transform:translateX(2.2px)}}
+.gen-look{animation:genLook 7s ease-in-out infinite}
+@keyframes genTalk{from{transform:scaleY(.3)}to{transform:scaleY(1)}}
+.gen-mouth{transform-box:fill-box;transform-origin:center;animation:genTalk .24s ease-in-out infinite alternate}
+@keyframes genHopK{0%{transform:translateY(0) scale(1)}35%{transform:translateY(-6px) scale(1.08,.94)}70%{transform:translateY(0) scale(.96,1.05)}100%{transform:translateY(0) scale(1)}}
+.gen-hop{animation:genHopK .6s ease-out}
+@keyframes genDotK{0%,100%{opacity:.2}50%{opacity:1}}
+.gen-dots circle{animation:genDotK 1s infinite}.gen-dots circle:nth-child(2){animation-delay:.2s}.gen-dots circle:nth-child(3){animation-delay:.4s}
+@keyframes genRingK{0%{box-shadow:0 0 0 0 #9be7ffcc}100%{box-shadow:0 0 0 26px #9be7ff00}}
+.gen-ring{animation:genRingK 1.2s ease-out infinite,genGlow 2.4s ease-in-out infinite}
